@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="es-MX">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b1020">
+  <meta name="description" content="Finance Dashboard: controla ingresos, gastos, presupuesto y movimientos personales en pesos mexicanos.">
+  <title>Finance Dashboard | Control financiero personal</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <a class="brand" href="#" aria-label="Finance Dashboard, inicio">
+        <span class="brand-mark">F</span>
+        <span><strong>fintrack</strong><small>PERSONAL FINANCE</small></span>
+      </a>
+      <div class="side-label">GENERAL</div>
+      <nav class="nav-list" aria-label="Navegación principal">
+        <a class="nav-link active" href="#overview"><span class="nav-icon">▦</span> Resumen</a>
+        <a class="nav-link" href="#transactions"><span class="nav-icon">⇄</span> Movimientos</a>
+        <a class="nav-link" href="#analytics"><span class="nav-icon">▥</span> Análisis</a>
+      </nav>
+      <div class="sidebar-note">
+        <span class="note-icon">✦</span>
+        <strong>Tu dinero, más claro.</strong>
+        <p>Registra tus movimientos y conoce cómo evoluciona tu presupuesto.</p>
+      </div>
+      <div class="sidebar-bottom">
+        <span class="status-dot"></span> Datos guardados en este dispositivo
+      </div>
+    </aside>
+
+    <main class="main-content" id="overview">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="icon-button mobile-menu" id="menuToggle" aria-label="Abrir menú">☰</button>
+          <div><p class="eyebrow">TU ESPACIO FINANCIERO</p><h1>Resumen general</h1></div>
+        </div>
+        <div class="topbar-actions">
+          <span class="date-chip" id="todayLabel"></span>
+          <button class="button button-primary" id="addTopButton"><span>＋</span> Nuevo movimiento</button>
+        </div>
+      </header>
+
+      <section class="welcome-row">
+        <div><h2>Hola, bienvenido 👋</h2><p>Este es el estado de tus finanzas personales.</p></div>
+        <div class="currency-pill"><span class="currency-dot"></span> Moneda: MXN · Peso mexicano</div>
+      </section>
+
+      <section class="summary-grid" aria-label="Resumen financiero">
+        <article class="summary-card balance-card">
+          <div class="card-heading"><span>Balance disponible</span><span class="metric-icon purple">◈</span></div>
+          <div class="metric-value" id="balanceValue">$0.00</div>
+          <div class="metric-foot"><span class="trend-neutral">●</span> Ingresos menos gastos registrados</div>
+        </article>
+        <article class="summary-card">
+          <div class="card-heading"><span>Ingresos totales</span><span class="metric-icon green">↗</span></div>
+          <div class="metric-value" id="incomeValue">$0.00</div>
+          <div class="metric-foot">Entradas de dinero registradas</div>
+        </article>
+        <article class="summary-card">
+          <div class="card-heading"><span>Gastos totales</span><span class="metric-icon red">↘</span></div>
+          <div class="metric-value" id="expenseValue">$0.00</div>
+          <div class="metric-foot">Salidas de dinero registradas</div>
+        </article>
+        <article class="summary-card">
+          <div class="card-heading"><span>Movimientos</span><span class="metric-icon blue">⇄</span></div>
+          <div class="metric-value" id="countValue">0</div>
+          <div class="metric-foot">Registros en tu historial</div>
+        </article>
+      </section>
+
+      <section class="content-grid" id="analytics">
+        <article class="panel chart-panel">
+          <div class="panel-heading"><div><h3>Flujo de efectivo</h3><p>Ingresos y gastos por mes</p></div>
+            <select id="chartYear" class="select-control" aria-label="Año de la gráfica"></select>
+          </div>
+          <div class="chart-wrap"><canvas id="cashflowChart" aria-label="Gráfica de ingresos y gastos mensuales" role="img"></canvas><div class="chart-empty" id="chartEmpty">Agrega movimientos para visualizar tu flujo de efectivo.</div></div>
+          <div class="chart-legend"><span><i class="legend-dot income-dot"></i> Ingresos</span><span><i class="legend-dot expense-dot"></i> Gastos</span></div>
+        </article>
+        <article class="panel category-panel">
+          <div class="panel-heading"><div><h3>Gastos por categoría</h3><p>Distribución de tus gastos</p></div></div>
+          <div class="donut-wrap"><canvas id="categoryChart" aria-label="Gráfica de gastos por categoría" role="img"></canvas><div class="donut-empty" id="categoryEmpty">Sin gastos todavía</div></div>
+          <div class="category-legend" id="categoryLegend"></div>
+        </article>
+      </section>
+
+      <section class="panel transactions-panel" id="transactions">
+        <div class="panel-heading transaction-heading">
+          <div><h3>Movimientos recientes</h3><p>Consulta y administra tus registros</p></div>
+          <div class="table-actions">
+            <input type="search" id="searchInput" class="search-input" placeholder="Buscar movimiento..." aria-label="Buscar movimiento">
+            <select id="typeFilter" class="select-control" aria-label="Filtrar por tipo"><option value="all">Todos</option><option value="income">Ingresos</option><option value="expense">Gastos</option></select>
+            <button class="button button-outline" id="exportButton">↓ Exportar CSV</button>
+          </div>
+        </div>
+        <div class="table-scroll">
+          <table>
+            <thead><tr><th>DESCRIPCIÓN</th><th>CATEGORÍA</th><th>FECHA</th><th>TIPO</th><th class="align-right">IMPORTE</th><th></th></tr></thead>
+            <tbody id="transactionBody"><tr><td colspan="6" class="empty-row">Aún no hay movimientos. Registra tu primer ingreso o gasto.</td></tr></tbody>
+          </table>
+        </div>
+        <div class="table-footer"><span id="resultsLabel">0 movimientos</span><button class="text-button" id="clearAllButton">Eliminar todos los movimientos</button></div>
+      </section>
+      <footer class="footer">Fintrack · Dashboard financiero personal <span>Los datos se almacenan localmente en tu navegador.</span></footer>
+    </main>
+  </div>
+
+  <div class="modal-backdrop" id="transactionModal" hidden>
+    <section class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <div class="modal-header"><div><p class="eyebrow">REGISTRO FINANCIERO</p><h2 id="modalTitle">Nuevo movimiento</h2></div><button class="icon-button" id="closeModal" aria-label="Cerrar">×</button></div>
+      <form id="transactionForm">
+        <div class="field-group"><label>Tipo de movimiento</label><div class="type-switch"><label><input type="radio" name="type" value="income" checked><span>↗ Ingreso</span></label><label><input type="radio" name="type" value="expense"><span>↘ Gasto</span></label></div></div>
+        <div class="form-grid">
+          <div class="field-group full-width"><label for="description">Descripción</label><input id="description" name="description" maxlength="80" placeholder="Ej. Nómina, supermercado..." required></div>
+          <div class="field-group"><label for="amount">Importe (MXN)</label><div class="amount-input"><span>$</span><input id="amount" name="amount" type="number" min="0.01" max="999999999" step="0.01" placeholder="0.00" required></div></div>
+          <div class="field-group"><label for="category">Categoría</label><select id="category" name="category" required></select></div>
+          <div class="field-group full-width"><label for="date">Fecha</label><input id="date" name="date" type="date" required></div>
+        </div>
+        <p class="form-error" id="formError" role="alert"></p>
+        <div class="modal-actions"><button type="button" class="button button-outline" id="cancelModal">Cancelar</button><button type="submit" class="button button-primary">Guardar movimiento</button></div>
+      </form>
+    </section>
+  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>
